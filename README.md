@@ -47,8 +47,9 @@ Taken from a local run with made-up data.
 ## Architecture
 
 A three-tier web application: browser pages, a Flask application and a PostgreSQL database.
+An arrow means "uses". Click the picture to see it full size.
 
-<p align="center"><img src="docs/images/architecture.png" alt="Three-tier architecture diagram" width="700"></p>
+<p align="center"><img src="docs/images/architecture.png" alt="Three-tier architecture diagram" width="100%"></p>
 
 ## Stack
 
