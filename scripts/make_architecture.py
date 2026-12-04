@@ -150,9 +150,9 @@ def draw():
 
 
 def main():
-    """Write docs/images/architecture.png."""
+    """Write docs/images/architecture-v2.png."""
     check_code()
-    target = ROOT / "docs" / "images" / "architecture.png"
+    target = ROOT / "docs" / "images" / "architecture-v2.png"
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=2)
