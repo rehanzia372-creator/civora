@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cards %}
+{% block title %}All complaints{% endblock %}
+{% block content %}
+<h1 class="h3">All complaints</h1>
+<form method="get" class="card3d row g-2 mx-0 mb-4">
+  <div class="col-md-4"><label class="form-label" for="keyword">Keyword</label>
+    <input class="form-control" id="keyword" name="keyword" maxlength="100" value="{{ filters.keyword }}"></div>
+  {% for name, label, options in [('category', 'Category', categories), ('status', 'Status', statuses), ('priority', 'Priority', priorities)] %}
+  <div class="col-sm-4 col-md-2"><label class="form-label" for="{{ name }}">{{ label }}</label>
+    <select class="form-select" id="{{ name }}" name="{{ name }}"><option value="">Any</option>
+      {% for o in options %}<option {{ 'selected' if filters[name] == o }}>{{ o }}</option>{% endfor %}
+    </select></div>
+  {% endfor %}
+  <div class="col-12 d-flex gap-2 mt-3">
+    <button class="btn btn-brand">Search</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('main.admin_complaints') }}">Reset</a>
+  </div>
+</form>
+<p class="text-muted-2">{{ complaints|length }} result(s)</p>
+{{ cards(complaints, 'No complaints match. Try resetting the filters.') }}
+{% endblock %}

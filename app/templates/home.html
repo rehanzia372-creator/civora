@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="row align-items-center g-4">
+  <div class="col-lg-6">
+    <h1 class="display-5 fw-bold">Report it. Track it. See it fixed.</h1>
+    <p class="lead text-muted-2">Wi-Fi down, a projector not working or a broken light? Send one report and follow what happens next.</p>
+    <a class="btn btn-brand btn-lg me-2" href="{{ url_for('main.register') }}">Create student account</a>
+    <a class="btn btn-outline-secondary btn-lg mt-2 mt-sm-0" href="{{ url_for('main.login') }}">Log in</a>
+  </div>
+  <div class="col-lg-6">
+    <div class="scene" aria-hidden="true"><div class="city"><div class="ground"></div>
+      {% for n in (1, 2, 3) %}<div class="block b{{ n }}"><i class="top"></i><i class="front"></i><i class="side"></i></div>{% endfor %}
+    </div></div>
+  </div>
+</div>
+<div class="row g-3 mt-2">
+  {% for title, text in [('Students', 'Submit a problem with its category and location, then follow its status and comments.'),
+                         ('Facilities administrators', 'Search and filter reports, set priority, assign a technician and view totals.'),
+                         ('Maintenance technicians', 'See only the jobs assigned to you and record progress.')] %}
+  <div class="col-md-4"><div class="card3d h-100" data-tilt><h2 class="h5">{{ title }}</h2><p class="text-muted-2 mb-0">{{ text }}</p></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

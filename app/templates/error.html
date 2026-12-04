@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<div class="card3d text-center">
+  <h1 class="display-4">{{ code }}</h1><p>{{ message }}</p>
+  {% if code == 503 and request.method == 'GET' %}<a class="btn btn-outline-secondary me-2" href="{{ request.path }}">Try again</a>{% endif %}
+  <a class="btn btn-brand" href="{{ url_for('main.index') }}">Back to home</a>
+</div>
+{% endblock %}

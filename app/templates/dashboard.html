@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="h3">Workload dashboard</h1>
+<p class="text-muted-2">Select a bar to see the matching complaints.</p>
+<div class="row g-4">
+  {% for title, counts, name in [('By status', status_counts, 'status'), ('By priority', priority_counts, 'priority')] %}
+  <div class="col-lg-6"><section class="card3d" data-tilt>
+    <h2 class="h5">{{ title }}</h2>
+    {% set top = [counts.values()|max, 1]|max %}
+    <div class="bars">
+      {% for label, total in counts.items() %}
+      {% if label == 'Not set' %}<div class="bar-col">{% else %}<a class="bar-col" href="{{ url_for('main.admin_complaints', **{name: label}) }}">{% endif %}
+        <strong class="mb-3">{{ total }}</strong><div class="bar lvl{{ (total * 10 / top)|round(0, 'ceil')|int }}"></div>{{ label }}
+      {% if label == 'Not set' %}</div>{% else %}</a>{% endif %}
+      {% endfor %}
+    </div>
+  </section></div>
+  {% endfor %}
+</div>
+{% endblock %}
