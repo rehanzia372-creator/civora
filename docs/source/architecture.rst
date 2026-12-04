@@ -4,7 +4,7 @@ Architecture
 Civora is a closed three-tier application. Pages (C1 to C3) are served by one
 Flask application, which alone connects to PostgreSQL.
 
-.. image:: ../images/architecture.png
+.. image:: ../images/architecture-v2.png
    :alt: Three-tier architecture generated from the code
 
 .. list-table::
