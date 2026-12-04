@@ -1,0 +1,21 @@
+{% macro badge(kind, value) -%}
+<span class="badge-s {{ kind }}-{{ (value or 'Not set')|lower|replace(' ', '-') }}">{{ value or 'Not set' }}</span>
+{%- endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro cast() %}
+<div class="cast mb-3" aria-hidden="true">
+  {% for kind in ('student', 'admin', 'tech') %}<div class="pal {{ kind }}"><i class="gear"></i><span class="eye"><b></b></span><span class="eye"><b></b></span><i class="mouth"></i><i class="badge-role"></i></div>{% endfor %}
+</div>
+{% endmacro %}
+{% macro cards(complaints, empty) %}
+  {% for c in complaints %}
+    <a class="card3d item" href="{{ url_for('main.complaint_detail', complaint_id=c.complaint_id) }}">
+      <p><strong>{{ c.complaint_id|ref }}</strong> &middot; {{ c.category }}</p>
+      <p>{{ badge('s', c.status) }} {{ badge('p', c.priority) }}</p>
+      <p>{{ c.location }}: {{ c.description|truncate(110) }}</p>
+      <p class="text-muted-2 small">{{ c.created_at|when }}{% if c.technician_name %} &middot; {{ c.technician_name }}{% endif %}</p>
+    </a>
+  {% else %}
+    <div class="card3d text-center text-muted-2">{{ empty }}</div>
+  {% endfor %}
+{% endmacro %}

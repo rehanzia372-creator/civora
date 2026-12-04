@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: civora
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --workers 1 --threads 4
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CIVORA_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.12.8

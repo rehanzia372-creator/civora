@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cards %}
+{% block title %}My complaints{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">My complaints</h1>
+  <a class="btn btn-brand" href="{{ url_for('main.submit_complaint') }}">New complaint</a>
+</div>
+{{ cards(complaints, 'You have not reported anything yet.') }}
+{% endblock %}

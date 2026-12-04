@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, badge %}
+{% block title %}Update status{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+  <h1 class="h3">Update {{ complaint.complaint_id|ref }}</h1>
+  <div class="card3d">
+    <p>Current status: {{ badge('s', complaint.status) }}</p>
+    <p class="pre">{{ complaint.location }}: {{ complaint.description }}</p>
+    {% if not options %}
+      <p class="mb-0">This complaint is resolved and can no longer be changed.</p>
+    {% elif not complaint.assigned_to %}
+      <p class="mb-0">Assign a technician before changing the status.</p>
+    {% else %}
+    <form method="post">
+      {{ csrf() }}
+      <label class="form-label" for="status">New status</label>
+      <select class="form-select mb-3" id="status" name="status" required>
+        {% for s in options %}<option>{{ s }}</option>{% endfor %}</select>
+      <label class="form-label" for="comment">Comment (optional)</label>
+      <textarea class="form-control" id="comment" name="comment" rows="3" maxlength="500" data-count="count"></textarea>
+      <p id="count" class="small text-muted-2 text-end"></p>
+      <button class="btn btn-brand">Save update</button>
+    </form>
+    {% endif %}
+  </div>
+</div></div>
+{% endblock %}

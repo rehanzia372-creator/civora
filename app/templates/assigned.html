@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cards %}
+{% block title %}My jobs{% endblock %}
+{% block content %}
+<h1 class="h3">Jobs assigned to me</h1>
+{{ cards(complaints, 'No jobs are assigned to you at the moment.') }}
+{% endblock %}

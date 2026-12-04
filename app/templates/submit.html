@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Report a problem{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="h3">Report a problem</h1>
+  <div class="card3d">
+    <form method="post">
+      {{ csrf() }}
+      <label class="form-label" for="category">Category</label>
+      <select class="form-select mb-3" id="category" name="category" required>
+        <option value="">Choose one</option>
+        {% for c in categories %}<option {{ 'selected' if form.get('category') == c }}>{{ c }}</option>{% endfor %}
+      </select>
+      <label class="form-label" for="location">Location</label>
+      <input class="form-control mb-3" id="location" name="location" required maxlength="120" placeholder="Building and room" value="{{ form.get('location', '') }}">
+      <label class="form-label" for="description">What is wrong?</label>
+      <textarea class="form-control" id="description" name="description" rows="5" required maxlength="1000" data-count="count">{{ form.get('description', '') }}</textarea>
+      <p id="count" class="small text-muted-2 text-end"></p>
+      <button class="btn btn-brand">Submit complaint</button>
+    </form>
+  </div>
+</div></div>
+{% endblock %}
