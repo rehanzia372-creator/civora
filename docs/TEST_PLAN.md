@@ -41,8 +41,9 @@ Tests refuse to run unless the database name ends in `_test`.
 | U11 profile | profile page, photo, completion score | student and staff profiles; full details give 100; PNG and JPEG photo; photo removal; name change | bad degree, semester, student number or phone; wrong file type; 251 KB photo; no token; photo of another user | 250 KB and 251 KB; semester 1 and 12 | TC-PF01 to TC-PF09 |
 | U12 other category | Other with its own text | Other with text of 3 to 60 characters; shown in lists and detail; searchable by category | Other without text; text of 2 and 61 characters; text kept off other categories | 2, 3, 60 and 61 characters | TC-OT01 to TC-OT05 |
 | U13 notifications | in-app updates and contact link | complaint received, assigned, in progress, resolved; admin told of new complaint and message; mark all read; contact link prefilled | other users' notifications; page without login; unread count | 0 and 1 unread | TC-NT01 to TC-NT09 |
+| U14 account deletion | a student deletes their own account | correct password and tick; removes complaints, history, notices, messages and profile; other students unchanged | wrong password; no tick; administrator or technician; no login; no token | one student with and without complaints | TC-DL01 to TC-DL05 |
 | U8 security | requests | | anonymous, wrong role or owner, no CSRF token, script text, oversized body, database down, missing secret | 64 KB | TC-S01 to TC-S20 |
-| U9 pages | browser | journey, 360, 768 and 1280 px, theme, password controls, styles load, button labels | | 360 px | TC-E01 to TC-E09 |
+| U9 pages | browser | journey, 360, 768 and 1280 px, theme, password controls, styles load, button labels | | 360 px | TC-E01 to TC-E09, TC-FV01 |
 | Architecture | source code | | forbidden imports, missing names or docstrings, style clash | | TC-N01 to TC-N06 |
 | Performance | main pages, 50 records | | | 3 seconds | TC-P01 |
 

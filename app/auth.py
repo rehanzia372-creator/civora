@@ -59,6 +59,20 @@ def authenticate_user(email, password):
     raise RuleError("Email or password is incorrect.")
 
 
+def delete_account(user, password, confirmed):
+    """Delete a student's own account after the password and a tick box confirm it.
+
+    :raises RuleError: if the user is not a student, the box is not ticked or the password is wrong.
+    """
+    if user["role"] != "student":
+        raise RuleError("Only student accounts can be deleted here.")
+    if not confirmed:
+        raise RuleError("Tick the box to confirm that you want to delete your account.")
+    if not bcrypt.checkpw((password or "").encode()[:72], user["password_hash"].encode()):
+        raise RuleError("The password is incorrect.")
+    data.delete_student(user["user_id"])
+
+
 def start_session(user):
     """Begin a fresh signed session for the user."""
     session.clear()

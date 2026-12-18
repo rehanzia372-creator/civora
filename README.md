@@ -40,7 +40,7 @@ Taken from a local run with made-up data.
 
 | Role | Can do |
 |---|---|
-| Student | Register, log in, report a problem (including an Other category with its own text), follow its status and comments, get notifications, keep a profile with a photo and a completion score |
+| Student | Register, log in, report a problem (including an Other category with its own text), follow its status and comments, get notifications, keep a profile with a photo and a completion score, delete their own account |
 | Facilities administrator | Search and filter, set priority, assign a technician, view the dashboard, read messages sent through the contact page |
 | Maintenance technician | See assigned jobs and move them to In Progress and Resolved |
 

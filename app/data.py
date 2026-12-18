@@ -284,6 +284,18 @@ def save_profile(user_id, full_name, fields, photo=None, photo_type=None, remove
                                "WHERE user_id = %s", (user_id,))
 
 
+def delete_student(user_id):
+    """Remove a student, their complaints, history, notices, messages and profile in one transaction."""
+    with get_connection() as connection:
+        connection.execute("DELETE FROM notifications WHERE user_id = %s OR complaint_id IN "
+                           "(SELECT complaint_id FROM complaints WHERE student_id = %s)", (user_id, user_id))
+        connection.execute("DELETE FROM status_history WHERE complaint_id IN "
+                           "(SELECT complaint_id FROM complaints WHERE student_id = %s)", (user_id,))
+        connection.execute("DELETE FROM complaints WHERE student_id = %s", (user_id,))
+        connection.execute("DELETE FROM contact_messages WHERE user_id = %s", (user_id,))
+        connection.execute("DELETE FROM users WHERE user_id = %s AND role = 'student'", (user_id,))
+
+
 def fetch_photo(user_id):
     """Return (bytes, 'jpeg' or 'png') for this user's photo, or None."""
     with get_connection() as connection:

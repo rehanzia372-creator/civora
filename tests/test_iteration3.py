@@ -1,4 +1,4 @@
-"""Units U11 (profile), U12 (Other category) and U13 (notifications): real requests, real database."""
+"""Units U11 (profile), U12 (Other category), U13 (notifications) and U14 (account deletion): real requests, real database."""
 import io
 
 import pytest
@@ -218,3 +218,65 @@ def test_tc_nt09_production_start_brings_an_old_database_up_to_date(monkeypatch)
         column = connection.execute("SELECT 1 AS ok FROM information_schema.columns "
                                     "WHERE table_name = 'complaints' AND column_name = 'other_detail'").fetchone()
     assert found == 3 and column
+
+
+# ---- U14 account deletion (TC-DL) ----
+def count(table, where="TRUE", args=()):
+    with data.get_connection() as connection:
+        return connection.execute(f"SELECT COUNT(*) AS n FROM {table} WHERE {where}", args).fetchone()["n"]
+
+
+def test_tc_dl01_student_can_delete_the_account_and_everything_it_holds(browser, users):
+    student = users["student"]
+    number = new_complaint(student)
+    data.insert_contact_message(student["user_id"], "Sam", "student@example.com", "Something else", "Hi")
+    me = browser("student@example.com")
+    response = me.post("/profile/delete", {"password": "Passw0rd!", "confirm": "yes"}, follow_redirects=True)
+    assert "deleted" in text(response)
+    assert count("users", "user_id = %s", (student["user_id"],)) == 0
+    assert count("complaints", "student_id = %s", (student["user_id"],)) == 0
+    assert count("status_history") == 0 and count("contact_messages") == 0
+    assert count("notifications", "complaint_id IS NOT NULL") == 0 and number
+    assert count("users", "user_id = %s", (users["student2"]["user_id"],)) == 1
+
+
+def test_tc_dl02_wrong_password_or_missing_tick_keeps_the_account(browser, users):
+    me = browser("student@example.com")
+    assert "password is incorrect" in text(me.post("/profile/delete", {"password": "wrong", "confirm": "yes"},
+                                                   follow_redirects=True))
+    assert "Tick the box" in text(me.post("/profile/delete", {"password": "Passw0rd!"}, follow_redirects=True))
+    assert count("users", "user_id = %s", (users["student"]["user_id"],)) == 1
+
+
+def test_tc_dl03_staff_cannot_delete_through_this_route(browser, users):
+    for email in ("admin@example.com", "tech@example.com"):
+        assert browser(email).post("/profile/delete", {"password": "Passw0rd!", "confirm": "yes"}).status_code == 403
+    assert count("users", "role <> 'student'") == 3
+    from app import auth
+    from app.errors import RuleError
+    with pytest.raises(RuleError):
+        auth.delete_account(users["admin"], "Passw0rd!", True)
+
+
+def test_tc_dl04_deleting_needs_login_and_a_csrf_token(browser, users):
+    assert browser().post("/profile/delete", {"password": "x", "confirm": "yes"}).status_code in (302, 401, 403)
+    me = browser("student@example.com")
+    assert me.client.post("/profile/delete", data={"password": "Passw0rd!", "confirm": "yes"}).status_code == 400
+    assert count("users", "user_id = %s", (users["student"]["user_id"],)) == 1
+
+
+def test_tc_dl05_only_students_see_the_delete_form_and_other_students_data_stays(browser, users):
+    assert "Delete my account" in text(browser("student@example.com").get("/profile"))
+    assert "Delete my account" not in text(browser("admin@example.com").get("/profile"))
+    new_complaint(users["student2"])
+    browser("student@example.com").post("/profile/delete", {"password": "Passw0rd!", "confirm": "yes"})
+    assert count("complaints", "student_id = %s", (users["student2"]["user_id"],)) == 1
+
+
+# ---- Site icon (TC-FV01), listed under unit U9 in the test plan ----
+def test_tc_fv01_pages_link_a_site_icon_that_loads(browser):
+    page = text(browser().get("/login"))
+    assert 'rel="icon"' in page and "img/favicon.svg" in page
+    for path in ("/static/img/favicon.svg", "/static/img/favicon-32.png", "/static/img/apple-touch-icon.png"):
+        assert browser().get(path).status_code == 200
+    assert browser().get("/favicon.ico").status_code == 301

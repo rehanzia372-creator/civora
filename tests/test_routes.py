@@ -184,9 +184,10 @@ def test_tc_r07_styles_and_scripts_are_served_with_the_right_type(browser):
     client = browser()
     page = text(client.get("/"))
     links = re.findall(r'(?:href|src)="(/static/[^"]+)"', page)
-    assert len(links) == 5
+    assert len(links) == 8  # three icons were added after the first version
     for link in links:
-        expected = "text/css" if link.endswith(".css") else "text/javascript"
+        expected = {"css": "text/css", "js": "text/javascript", "svg": "image/svg+xml",
+                    "png": "image/png"}[link.rsplit(".", 1)[1]]
         assert client.get(link).mimetype == expected, link
 
 
