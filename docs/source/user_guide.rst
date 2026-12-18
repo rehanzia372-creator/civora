@@ -14,7 +14,9 @@ Students
    or resolved. Use **Contact the office about this** on a complaint to write to the
    administrators.
 #. **Profile** holds your degree, programme, semester, student number, phone number
-   and photo. A bar shows how complete the profile is out of 100.
+   and photo. A bar shows how complete the profile is out of 100. Students can also delete
+   their account at the bottom of the page. This needs the password and a tick, and it removes
+   the profile and every complaint the student submitted.
 
 Facilities administrators
 -------------------------

@@ -47,6 +47,12 @@ def index():
     return render_template("home.html")
 
 
+@bp.get("/favicon.ico")
+def favicon():
+    """Send the site icon to browsers that ask for it at the usual address."""
+    return redirect(url_for("static", filename="img/favicon-32.png"), code=301)
+
+
 @bp.get("/health")
 def health():
     """Report whether the application can reach the database."""
@@ -296,6 +302,21 @@ def my_profile():
             return redirect(url_for("main.my_profile"))
     return render_template("profile.html", profile=profile.get_profile(auth.current_user()),
                            degrees=profile.degrees(), form=request.form, user=auth.current_user()), status
+
+
+@bp.post("/profile/delete")
+@auth.require_role("student")
+def delete_account():
+    """Delete the signed-in student's account and everything they submitted."""
+    try:
+        auth.delete_account(auth.current_user(), request.form.get("password", ""),
+                            request.form.get("confirm") == "yes")
+    except RuleError as error:
+        flash_all(error)
+        return redirect(url_for("main.my_profile"))
+    session.clear()
+    flash("Your account and its data have been deleted.", "success")
+    return redirect(url_for("main.index"))
 
 
 @bp.get("/profile/photo")
