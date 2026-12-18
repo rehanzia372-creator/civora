@@ -8,10 +8,14 @@
     <form method="post">
       {{ csrf() }}
       <label class="form-label" for="category">Category</label>
-      <select class="form-select mb-3" id="category" name="category" required>
+      <select class="form-select mb-3" id="category" name="category" required data-other-select="other-wrap">
         <option value="">Choose one</option>
         {% for c in categories %}<option {{ 'selected' if form.get('category') == c }}>{{ c }}</option>{% endfor %}
       </select>
+      <div id="other-wrap" class="mb-3">
+        <label class="form-label" for="other_detail">If you chose Other, what kind of problem is it?</label>
+        <input class="form-control" id="other_detail" name="other_detail" maxlength="60" placeholder="For example: lift, noise or heating" value="{{ form.get('other_detail', '') }}">
+      </div>
       <label class="form-label" for="location">Location</label>
       <input class="form-control mb-3" id="location" name="location" required maxlength="120" placeholder="Building and room" value="{{ form.get('location', '') }}">
       <label class="form-label" for="description">What is wrong?</label>

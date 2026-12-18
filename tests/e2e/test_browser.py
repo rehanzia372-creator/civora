@@ -4,7 +4,7 @@ import threading
 import pytest
 from werkzeug.serving import make_server
 
-from app import create_app, workflow
+from app import create_app, data, workflow
 from conftest import PASSWORD, new_complaint
 
 playwright = pytest.importorskip("playwright.sync_api")
@@ -84,6 +84,7 @@ def test_tc_e01_three_role_journey(page, server, users):
 def test_no_sideways_scrolling(page, server, users, width):
     """NFR05: every main page fits the window."""
     new_complaint(users["student"], "L" * 120, "w" * 300)
+    data.insert_contact_message(None, "Sam Student", "sam@example.com", "Something else", "m" * 300)
     page.set_viewport_size({"width": width, "height": 800})
 
     def check(paths):
@@ -92,8 +93,8 @@ def test_no_sideways_scrolling(page, server, users, width):
             overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
             assert overflow <= 0, f"{path} overflows by {overflow}px at {width}px"
 
-    check(["/", "/login", "/register"])
-    for who, paths in (("student", ["/complaints", "/complaints/new", "/complaints/1"]),
+    check(["/", "/login", "/register", "/contact", "/cookies", "/terms", "/privacy"])
+    for who, paths in (("student", ["/complaints", "/complaints/new", "/complaints/1", "/profile", "/notifications"]),
                        ("admin", ["/admin/complaints", "/admin/dashboard", "/admin/complaints/1/assign"]),
                        ("tech", ["/technician/complaints"])):
         page.context.clear_cookies()
@@ -124,6 +125,7 @@ def test_tc_e06_password_field_controls(page, server):
 
 def test_tc_e07_styles_load_on_every_page(page, server, users):
     """Each page applies both style sheets and loads every file it asks for."""
+    data.insert_contact_message(None, "Sam Student", "sam@example.com", "Something else", "Help")
     number = new_complaint(users["student"])
     workflow.prioritise_and_assign(users["admin"], number, "High", str(users["tech"]["user_id"]))
     failed = []
@@ -138,8 +140,8 @@ def test_tc_e07_styles_load_on_every_page(page, server, users):
                 " document.styleSheets.length]")
             assert styles == ["800", "flex", 2], path
 
-    check(["/", "/login", "/register"])
-    for who, paths in (("student", ["/complaints", "/complaints/new", "/complaints/1"]),
+    check(["/", "/login", "/register", "/contact", "/cookies", "/terms", "/privacy"])
+    for who, paths in (("student", ["/complaints", "/complaints/new", "/complaints/1", "/profile", "/notifications"]),
                        ("admin", ["/admin/complaints", "/admin/dashboard", "/admin/complaints/1/assign"]),
                        ("tech", ["/technician/complaints", "/complaints/1/status"])):
         page.context.clear_cookies()
@@ -151,6 +153,7 @@ def test_tc_e07_styles_load_on_every_page(page, server, users):
 @pytest.mark.parametrize("width", [pytest.param(360, id="TC-E08-360px"), pytest.param(1100, id="TC-E09-1100px")])
 def test_button_labels_stay_on_one_line(page, server, users, width):
     """Regression: Search and Reset were once broken in the middle of the word."""
+    data.insert_contact_message(None, "Sam Student", "sam@example.com", "Something else", "Help")
     number = new_complaint(users["student"])
     page.set_viewport_size({"width": width, "height": 800})
 
@@ -161,9 +164,9 @@ def test_button_labels_stay_on_one_line(page, server, users, width):
                                  ".filter(b => b.offsetHeight > 56).map(b => b.textContent.trim())")
             assert tall == [], f"{path}: {tall}"
 
-    check(["/", "/login", "/register"])
-    for who, paths in (("student", ["/complaints", "/complaints/new", f"/complaints/{number}"]),
-                       ("admin", ["/admin/complaints", f"/admin/complaints/{number}/assign",
+    check(["/", "/login", "/register", "/contact", "/cookies", "/terms", "/privacy"])
+    for who, paths in (("student", ["/complaints", "/complaints/new", "/profile", "/notifications", f"/complaints/{number}"]),
+                       ("admin", ["/admin/complaints", "/admin/messages", f"/admin/complaints/{number}/assign",
                                   f"/complaints/{number}"])):
         page.context.clear_cookies()
         log_in(page, server, users[who]["email"])

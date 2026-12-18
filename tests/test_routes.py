@@ -188,3 +188,96 @@ def test_tc_r07_styles_and_scripts_are_served_with_the_right_type(browser):
     for link in links:
         expected = "text/css" if link.endswith(".css") else "text/javascript"
         assert client.get(link).mimetype == expected, link
+
+
+# ---- Support pages: contact form, administrator inbox, information pages (TC-SP) ----
+CONTACT = {"name": "Sam Student", "email": "sam@example.com", "topic": "Account or login",
+           "message": "I cannot reset my password."}
+
+
+@pytest.mark.parametrize("path", ["/cookies", "/terms", "/privacy", "/contact"])
+def test_tc_sp01_information_pages_are_public(browser, path):
+    page = browser().get(path)
+    assert page.status_code == 200
+    assert "Contact us" in page.get_data(as_text=True)
+
+
+def test_tc_sp02_visitor_can_send_a_message_and_admin_sees_it(browser, users):
+    assert browser().post("/contact", CONTACT, follow_redirects=True).status_code == 200
+    stored = data.fetch_contact_messages()
+    assert [m["email"] for m in stored] == ["sam@example.com"] and stored[0]["user_id"] is None
+    page = browser("admin@example.com").get("/admin/messages").get_data(as_text=True)
+    assert "I cannot reset my password." in page and "MSG-00001" in page
+
+
+def test_tc_sp03_signed_in_sender_is_linked_and_form_is_prefilled(browser, users):
+    student = browser("student@example.com")
+    assert "student@example.com" in student.get("/contact").get_data(as_text=True)
+    student.post("/contact", CONTACT)
+    assert data.fetch_contact_messages()[0]["user_id"] == users["student"]["user_id"]
+
+
+@pytest.mark.parametrize("change", [
+    {"name": "A"}, {"email": "not-an-email"}, {"topic": "Free money"}, {"message": "   "},
+    {"message": "x" * 1001},
+], ids=["short-name", "bad-email", "unknown-topic", "blank-message", "message-1001"])
+def test_tc_sp04_invalid_messages_are_refused_and_not_stored(browser, change):
+    assert browser().post("/contact", {**CONTACT, **change}).status_code == 400
+    assert data.fetch_contact_messages() == []
+
+
+def test_tc_sp05_message_of_1000_characters_is_accepted(browser):
+    assert browser().post("/contact", {**CONTACT, "message": "x" * 1000}).status_code == 302
+
+
+def test_tc_sp06_sixth_message_in_an_hour_is_refused(browser):
+    visitor = browser()
+    for _ in range(5):
+        assert visitor.post("/contact", CONTACT).status_code == 302
+    assert visitor.post("/contact", CONTACT).status_code == 400
+    assert len(data.fetch_contact_messages()) == 5
+
+
+def test_tc_sp07_only_administrators_open_the_inbox(browser, users):
+    assert browser().get("/admin/messages").status_code == 302
+    student = browser("student@example.com")
+    assert student.get("/admin/messages").status_code == 403
+    assert student.post("/admin/messages/1/status", {"status": "Closed"}).status_code == 403
+
+
+def test_tc_sp08_admin_can_close_reopen_and_filter(browser, users):
+    browser().post("/contact", CONTACT)
+    admin = browser("admin@example.com")
+    admin.post("/admin/messages/1/status", {"status": "Closed"})
+    assert data.fetch_contact_messages("Closed")[0]["message_id"] == 1
+    assert "No messages yet." in admin.get("/admin/messages?status=Open").get_data(as_text=True)
+    admin.post("/admin/messages/1/status", {"status": "Open"})
+    assert len(data.fetch_contact_messages("Open")) == 1
+
+
+def test_tc_sp09_bad_filter_missing_message_and_bad_status(browser, users):
+    admin = browser("admin@example.com")
+    assert admin.get("/admin/messages?status=Bogus").status_code == 400
+    assert admin.post("/admin/messages/99/status", {"status": "Closed"}, follow_redirects=True).status_code == 404
+    browser().post("/contact", CONTACT)
+    admin.post("/admin/messages/1/status", {"status": "Bogus"})
+    assert data.fetch_contact_messages()[0]["status"] == "Open"
+
+
+def test_tc_sp10_script_text_in_a_message_is_shown_as_plain_text(browser, users):
+    browser().post("/contact", {**CONTACT, "message": "<script>alert(1)</script>"})
+    page = browser("admin@example.com").get("/admin/messages").get_data(as_text=True)
+    assert "<script>alert(1)</script>" not in page and "&lt;script&gt;" in page
+
+
+def test_tc_sp11_contact_form_needs_a_csrf_token(browser):
+    assert browser().client.post("/contact", data=CONTACT).status_code == 400
+
+
+def test_tc_sp12_production_start_creates_the_contact_table_when_missing(monkeypatch):
+    with data.get_connection() as connection:
+        connection.execute("DROP TABLE contact_messages")
+    monkeypatch.setenv("CIVORA_ENV", "production")
+    create_app({"SECRET_KEY": "test-only"})
+    with data.get_connection() as connection:
+        assert connection.execute("SELECT to_regclass('contact_messages') AS t").fetchone()["t"]

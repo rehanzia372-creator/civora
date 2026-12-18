@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h3 me-auto mb-0">Notifications</h1>
+  {% if items|selectattr('is_read', 'equalto', false)|list %}
+  <form method="post">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary">Mark all as read</button></form>
+  {% endif %}
+</div>
+{% for n in items %}
+  <div class="card3d mb-3 {{ 'unread' if not n.is_read }}">
+    <p class="mb-1">{% if not n.is_read %}<span class="badge-s s-in-progress">New</span> {% endif %}{{ n.message }}</p>
+    <p class="small text-muted-2 mb-0">{{ n.created_at|when }}
+      {% if n.complaint_id %}&middot; <a href="{{ url_for('main.complaint_detail', complaint_id=n.complaint_id) }}">Open {{ n.complaint_id|ref }}</a>{% endif %}</p>
+  </div>
+{% else %}
+  <div class="card3d text-center text-muted-2">Nothing yet. You will see updates about your complaints here, for example when one is assigned or resolved.</div>
+{% endfor %}
+{% endblock %}

@@ -30,6 +30,14 @@ Flask application, which alone connects to PostgreSQL.
      - ``app/data.py``
    * - C11 to C13 tables
      - ``database/schema.sql``
+   * - C14 support service
+     - ``app/support.py``
+   * - C15 profile service
+     - ``app/profile.py``
+   * - C16 notifications
+     - ``app/notices.py``
+   * - C17 to C19 tables
+     - ``database/schema.sql``
 
 Security
 --------

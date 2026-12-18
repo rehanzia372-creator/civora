@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<h1 class="h3">Your profile</h1>
+<div class="row g-4">
+  <div class="col-lg-4"><div class="card3d text-center">
+    {% if profile.has_photo %}
+      <img class="avatar mb-3" src="{{ url_for('main.profile_photo') }}?v={{ profile.updated_at.timestamp()|int }}" alt="Your profile photo">
+    {% else %}
+      <div class="avatar avatar-empty mb-3" aria-hidden="true">{{ user.full_name[:1]|upper }}</div>
+    {% endif %}
+    <h2 class="h5 mb-0">{{ user.full_name }}</h2>
+    <p class="text-muted-2 small">{{ user.email }} &middot; {{ {'student': 'Student', 'admin': 'Facilities administrator', 'technician': 'Maintenance technician'}[user.role] }}</p>
+    <label class="form-label" for="complete">Profile {{ profile.score }}% complete</label>
+    <progress id="complete" class="w-100" max="100" value="{{ profile.score }}">{{ profile.score }}%</progress>
+    {% if profile.missing %}
+      <p class="small text-muted-2 mt-2 mb-0">To reach 100, add: {{ profile.missing|join(', ') }}.</p>
+    {% else %}
+      <p class="small text-muted-2 mt-2 mb-0">Your profile is complete.</p>
+    {% endif %}
+  </div></div>
+  <div class="col-lg-8"><div class="card3d">
+    <form method="post" enctype="multipart/form-data">
+      {{ csrf() }}
+      <label class="form-label" for="full_name">Full name</label>
+      <input class="form-control mb-3" id="full_name" name="full_name" required maxlength="100" value="{{ form.get('full_name', user.full_name) }}">
+      {% if user.role == 'student' %}
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><label class="form-label" for="degree">Degree</label>
+          <select class="form-select" id="degree" name="degree">
+            <option value="">Choose one</option>
+            {% for d in degrees %}<option {{ 'selected' if form.get('degree', profile.degree) == d }}>{{ d }}</option>{% endfor %}
+          </select></div>
+        <div class="col-md-6"><label class="form-label" for="semester">Semester</label>
+          <select class="form-select" id="semester" name="semester">
+            <option value="">Choose one</option>
+            {% for n in range(1, 13) %}<option value="{{ n }}" {{ 'selected' if (form.get('semester', profile.semester) or '')|string == n|string }}>{{ n }}</option>{% endfor %}
+          </select></div>
+      </div>
+      <label class="form-label" for="programme">Programme or course</label>
+      <input class="form-control mb-3" id="programme" name="programme" maxlength="80" placeholder="For example: Computer Science" value="{{ form.get('programme', profile.programme or '') }}">
+      <label class="form-label" for="student_number">Student number</label>
+      <input class="form-control mb-3" id="student_number" name="student_number" maxlength="20" value="{{ form.get('student_number', profile.student_number or '') }}">
+      {% endif %}
+      <label class="form-label" for="phone">Phone number (optional)</label>
+      <input class="form-control mb-3" id="phone" name="phone" type="tel" maxlength="20" value="{{ form.get('phone', profile.phone or '') }}">
+      <label class="form-label" for="photo">Photo (JPEG or PNG, up to 250 KB)</label>
+      <input class="form-control mb-2" id="photo" name="photo" type="file" accept="image/jpeg,image/png">
+      {% if profile.has_photo %}
+      <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="remove_photo" name="remove_photo" value="1">
+        <label class="form-check-label" for="remove_photo">Remove my current photo</label></div>
+      {% endif %}
+      <button class="btn btn-brand mt-2">Save profile</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

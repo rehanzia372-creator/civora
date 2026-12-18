@@ -17,8 +17,13 @@
     {% macro link(endpoint, text) %}<a class="nav-link px-2 {{ 'active' if request.endpoint == endpoint }}" href="{{ url_for(endpoint) }}">{{ text }}</a>{% endmacro %}
     {% if current_user %}
       {% if current_user.role == 'student' %}{{ link('main.submit_complaint', 'Report a problem') }}{{ link('main.my_complaints', 'My complaints') }}
-      {% elif current_user.role == 'admin' %}{{ link('main.admin_complaints', 'Complaints') }}{{ link('main.dashboard', 'Dashboard') }}
+      {% elif current_user.role == 'admin' %}{{ link('main.admin_complaints', 'Complaints') }}{{ link('main.admin_messages', 'Messages') }}{{ link('main.dashboard', 'Dashboard') }}
       {% else %}{{ link('main.assigned_complaints', 'My jobs') }}{% endif %}
+    {% endif %}
+    {{ link('main.contact', 'Contact us') }}
+    {% if current_user %}
+      <a class="nav-link px-2 {{ 'active' if request.endpoint == 'main.my_notifications' }}" href="{{ url_for('main.my_notifications') }}">Notifications{% if unread_count %} <span class="count-badge" aria-label="{{ unread_count }} unread">{{ unread_count }}</span>{% endif %}</a>
+      {{ link('main.my_profile', 'Profile') }}
     {% endif %}
     <button id="theme-toggle" type="button" class="btn btn-sm btn-outline-secondary" aria-label="Switch light or dark theme">&#9680; Theme</button>
     {% if current_user %}
@@ -37,7 +42,10 @@
   {% endfor %}
   {% block content %}{% endblock %}
 </main>
-<footer class="container py-3">Civora: university facilities and complaint management. Coursework project, not an official university service.</footer>
+<footer class="container py-3">
+  <p class="mb-1">Civora: university facilities and complaint management. Coursework project, not an official university service.</p>
+  <p class="mb-0"><a href="{{ url_for('main.cookies') }}">Cookies</a> &middot; <a href="{{ url_for('main.terms') }}">Terms and conditions</a> &middot; <a href="{{ url_for('main.privacy') }}">Privacy</a> &middot; <a href="{{ url_for('main.contact') }}">Contact us</a></p>
+</footer>
 <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>

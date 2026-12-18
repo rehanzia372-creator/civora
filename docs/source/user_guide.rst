@@ -8,7 +8,13 @@ Students
    least 8 characters with a letter and a number.
 #. Log in, choose **Report a problem**, pick a category, give the location and
    describe the fault.
+   If none of the categories fits, choose **Other** and name the kind of problem.
 #. Open **My complaints** and select one to see its status and comments.
+#. **Notifications** tells you when a complaint is received, assigned, in progress
+   or resolved. Use **Contact the office about this** on a complaint to write to the
+   administrators.
+#. **Profile** holds your degree, programme, semester, student number, phone number
+   and photo. A bar shows how complete the profile is out of 100.
 
 Facilities administrators
 -------------------------
@@ -16,6 +22,7 @@ Facilities administrators
 #. Search by keyword or filter by category, status and priority.
 #. Open a complaint, choose **Prioritise and assign**, and save.
 #. Use **Dashboard** for totals; select a bar to see those complaints.
+#. **Messages** lists what people sent through **Contact us**; mark each Open or Closed.
 
 Maintenance technicians
 -----------------------

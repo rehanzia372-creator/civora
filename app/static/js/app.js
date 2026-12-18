@@ -67,6 +67,14 @@
     });
   }
 
+  /* The Other category asks the user to name the problem type. */
+  document.querySelectorAll("[data-other-select]").forEach(function (select) {
+    var wrap = document.getElementById(select.getAttribute("data-other-select"));
+    var sync = function () { wrap.hidden = select.value !== "Other"; };
+    select.addEventListener("change", sync);
+    sync();
+  });
+
   document.querySelectorAll("[data-count]").forEach(function (field) {
     var output = document.getElementById(field.getAttribute("data-count"));
     var update = function () { output.textContent = field.value.length + " / " + field.maxLength; };

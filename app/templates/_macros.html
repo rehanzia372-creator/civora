@@ -10,7 +10,7 @@
 {% macro cards(complaints, empty) %}
   {% for c in complaints %}
     <a class="card3d item" href="{{ url_for('main.complaint_detail', complaint_id=c.complaint_id) }}">
-      <p><strong>{{ c.complaint_id|ref }}</strong> &middot; {{ c.category }}</p>
+      <p><strong>{{ c.complaint_id|ref }}</strong> &middot; {{ c.category_label }}</p>
       <p>{{ badge('s', c.status) }} {{ badge('p', c.priority) }}</p>
       <p>{{ c.location }}: {{ c.description|truncate(110) }}</p>
       <p class="text-muted-2 small">{{ c.created_at|when }}{% if c.technician_name %} &middot; {{ c.technician_name }}{% endif %}</p>

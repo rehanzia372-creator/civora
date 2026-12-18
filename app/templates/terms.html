@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Terms and conditions{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3">Terms and conditions</h1>
+  <div class="card3d">
+    <p class="text-muted-2">Civora is a coursework project built for the module Software Engineering Theory and Practice. It is not an official service of any university.</p>
+    <h2 class="h5">Using Civora</h2>
+    <p>You may use Civora to report faults in university buildings and equipment, and to follow what happens to your reports. Please give accurate details, including a clear location, so staff can find the problem.</p>
+    <h2 class="h5">Your account</h2>
+    <p>Keep your password private. Do not use another person's account. Five wrong password attempts lock an account for five minutes, which is a safety measure and not a penalty.</p>
+    <h2 class="h5">What you must not do</h2>
+    <p>Do not post abusive, false or personal information about other people. Do not try to break into the system, overload it or read records that are not yours. Messages and complaints that break these rules may be closed or removed.</p>
+    <h2 class="h5">What Civora cannot promise</h2>
+    <p>Civora records and organises reports. It does not guarantee that a fault will be repaired by a certain time, and the site may be unavailable at times. For anything dangerous, such as a fire, a gas smell or an injury, contact campus security or the emergency services at once instead of using this site.</p>
+    <h2 class="h5">Changes</h2>
+    <p class="mb-0">These terms may change as the project develops. For how your data is handled, read the <a href="{{ url_for('main.privacy') }}">privacy page</a> and the <a href="{{ url_for('main.cookies') }}">cookies page</a>.</p>
+  </div>
+</div></div>
+{% endblock %}

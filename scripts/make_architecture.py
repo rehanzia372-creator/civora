@@ -14,14 +14,18 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 HELPERS = {"not_allowed", "not_found", "flash_all", "go_home"}
 SERVICES = ["auth", "complaints", "workflow", "dashboard"]
+EXTRA = ["support", "profile", "notices"]
 SHARED = ["validation", "data"]
 PAGES = {
     "C1 Student pages": ["register.html", "submit.html", "my_complaints.html"],
-    "C2 Administrator pages": ["admin_list.html", "assign.html", "dashboard.html"],
+    "C2 Administrator pages": ["admin_list.html", "assign.html", "dashboard.html", "admin_messages.html"],
     "C3 Technician pages": ["assigned.html", "update_status.html"],
 }
-COMMON = ["home.html", "login.html", "complaint.html", "error.html", "base.html", "_macros.html"]
-WIDTH, HEIGHT = 1200, 1412
+COMMON = ["home.html", "login.html", "complaint.html", "error.html", "base.html", "_macros.html",
+          "profile.html", "notifications.html", "contact.html", "cookies.html", "terms.html", "privacy.html"]
+WIDTH, HEIGHT = 1200, 2090
+T2H = 1233  # height of the application tier
+SHIFT = 232  # room for the second row of services
 INK, LINE = "#14213d", "#334155"
 BLUE, VIOLET, GREEN = ("#eef4ff", "#2f5fd0"), ("#f4f1ff", "#6a4bd1"), ("#ecfaf3", "#16865a")
 
@@ -37,13 +41,14 @@ def read(module):
             used.update(a.name for a in node.names)
         elif isinstance(node, ast.ImportFrom) and (node.module or "").startswith("app."):
             used.add(node.module.split(".")[1])
-    return functions, used & {"routes", *SERVICES, *SHARED}
+    return functions, used & {"routes", *SERVICES, *EXTRA, *SHARED}
 
 
 def check_code():
     """Stop if the code no longer matches the shape that is drawn."""
-    expected = {"routes": {*SERVICES, "validation"}, "validation": set(), "data": set()}
-    expected.update({service: set(SHARED) for service in SERVICES})
+    expected = {"routes": {*SERVICES, *EXTRA, "validation"}, "validation": set(), "data": set()}
+    expected.update({service: set(SHARED) for service in SERVICES + EXTRA})
+    expected["notices"] = {"data"}  # notifications need no validation
     for module, targets in expected.items():
         found = read(module)[1]
         if found != targets:
@@ -106,46 +111,73 @@ def draw():
            f'markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{LINE}"/>'
            '</marker></defs>', rect(0, 0, WIDTH, HEIGHT, "#ffffff", "#ffffff", 0, 0)]
 
-    out += tier(14, 252, "Tier 1: Presentation (web browser: HTML, CSS, JavaScript, Bootstrap)", BLUE)
+    # Tier 1: pages
+    out += tier(14, 322, "Tier 1: Presentation (web browser: HTML, CSS, JavaScript, Bootstrap)", BLUE)
     for i, (title, pages) in enumerate(PAGES.items()):
-        out += box(48 + i * 376, 64, 352, 156, title, "app/templates", pages, BLUE)
-    out.append(text(600, 248, "Shared: " + ", ".join(COMMON), 17))
+        out += box(48 + i * 376, 64, 352, 186, title, "app/templates", pages, BLUE)
+    half = len(COMMON) // 2
+    out.append(text(600, 284, "Shared: " + ", ".join(COMMON[:half]) + ",", 17))
+    out.append(text(600, 308, ", ".join(COMMON[half:]), 17))
 
-    out += tier(330, 794, "Tier 2: Application (Python Flask on Render)", VIOLET)
-    out.append(arrow([(600, 268), (600, 378)], both=True))
-    out.append(text(618, 308, "HTTPS requests and HTML pages", 18, True, anchor="start"))
+    # Tier 2: application
+    t2 = 396
+    out += tier(t2, T2H, "Tier 2: Application (Python Flask on Render)", VIOLET)
+    out.append(arrow([(600, 336), (600, t2 + 48)], both=True))
+    out.append(text(618, 374, "HTTPS requests and HTML pages", 18, True, anchor="start"))
 
-    out += box(90, 380, 1070, 168, "C4 Routes", "app/routes.py", calls("routes"), VIOLET, 5)
+    routes_y = t2 + 54
+    routes_h = 62 + 5 * 27 + 30
+    out += box(90, routes_y, 1070, routes_h, "C4 Routes", "app/routes.py", calls("routes"), VIOLET, 5)
+    routes_bottom = routes_y + routes_h
 
-    out.append(rect(70, 606, 1102, 276, "none", VIOLET[1], 2, 14, "9 7"))
+    group_y = routes_bottom + 70
+    row1_y = group_y + 18
+    row2_y = row1_y + 244 + 20
+    group_h = (row2_y + 190 + 18) - group_y
+    out.append(rect(70, group_y, 1102, group_h, "none", VIOLET[1], 2, 14, "9 7"))
     titles = {"auth": "C5 Authentication", "complaints": "C6 Complaints",
-              "workflow": "C7 Assign and status", "dashboard": "C8 Dashboard"}
+              "workflow": "C7 Assign and status", "dashboard": "C8 Dashboard",
+              "support": "C14 Support", "profile": "C15 Profile", "notices": "C16 Notifications"}
     for i, module in enumerate(SERVICES):
         x = 84 + i * 272
-        out += box(x, 622, 258, 244, titles[module], f"app/{module}.py", calls(module), VIOLET)
-        out.append(arrow([(x + 129, 548), (x + 129, 620)]))
+        out += box(x, row1_y, 258, 244, titles[module], f"app/{module}.py", calls(module), VIOLET)
+        out.append(arrow([(x + 129, routes_bottom), (x + 129, row1_y - 2)]))
+    for i, module in enumerate(EXTRA):
+        x = 220 + i * 272  # centred under the gaps between the boxes above
+        out += box(x, row2_y, 258, 190, titles[module], f"app/{module}.py", calls(module), VIOLET)
+        out.append(arrow([(x + 129, routes_bottom), (x + 129, row2_y - 2)]))
 
-    out.append(arrow([(90, 465), (45, 465), (45, 1014), (88, 1014)]))
-    out.append(arrow([(310, 882), (310, 918)]))
-    out.append(arrow([(865, 882), (865, 918)]))
-    out.append(text(588, 907, "every service uses both", 18, True))
+    top = group_y + group_h
+    shared_y = top + 44
+    shared_h = 62 + 30 + 8 * 27
+    out.append(arrow([(90, routes_y + routes_h // 2), (45, routes_y + routes_h // 2),
+                      (45, shared_y + 106), (88, shared_y + 106)]))
+    out.append(arrow([(310, top), (310, shared_y - 2)]))
+    out.append(arrow([(865, top), (865, shared_y - 2)]))
+    out.append(text(588, top + 30, "services use both (C16 only data)", 18, True))
 
-    out += box(90, 920, 440, 188, "C9 Validation", "app/validation.py", calls("validation"), VIOLET)
-    out += box(570, 920, 590, 188, "C10 Data access", "app/data.py", [], VIOLET)
+    out += box(90, shared_y, 440, shared_h, "C9 Validation", "app/validation.py", calls("validation"), VIOLET)
+    out += box(570, shared_y, 590, shared_h, "C10 Data access", "app/data.py", [], VIOLET)
     names = calls("data")
-    rows = -(-len(names) // 3)
+    columns = 3
+    rows = -(-len(names) // columns)
     for i, name in enumerate(names):
         column, row = divmod(i, rows)
-        out.append(text(570 + 590 / 3 * (column + 0.5), 1006 + row * 23, name, 18))
+        out.append(text(570 + 590 / columns * (column + 0.5), shared_y + 88 + row * 24, name, 16))
 
-    out += tier(1172, 226, "Tier 3: Data (PostgreSQL on Supabase)", GREEN)
-    out.append(arrow([(600, 1124), (600, 1170)]))
-    out.append(text(618, 1154, "Parameterised SQL over SSL (from C10 only)", 18, True, anchor="start"))
+    # Tier 3: data
+    t3 = t2 + T2H + 54
+    out += tier(t3, 380, "Tier 3: Data (PostgreSQL on Supabase)", GREEN)
+    out.append(arrow([(600, t2 + T2H - 28), (600, t3 - 2)]))
+    out.append(text(618, t3 - 22, "Parameterised SQL over SSL (from C10 only)", 18, True, anchor="start"))
     tables = [("C11 users", ["user_id, email", "password_hash, role"]),
-              ("C12 complaints", ["student_id, assigned_to", "status, priority"]),
-              ("C13 status_history", ["complaint_id, changed_by", "new_status, staff_comment"])]
+              ("C12 complaints", ["student_id, assigned_to", "status, priority, other_detail"]),
+              ("C13 status_history", ["complaint_id, changed_by", "new_status, staff_comment"]),
+              ("C17 contact_messages", ["user_id, email, topic", "message, status"]),
+              ("C18 user_profiles", ["degree, programme, semester", "student_number, phone, photo"]),
+              ("C19 notifications", ["user_id, complaint_id", "message, is_read"])]
     for i, (title, columns) in enumerate(tables):
-        out += box(48 + i * 376, 1234, 352, 142, title, "database/schema.sql", columns, GREEN)
+        out += box(48 + (i % 3) * 376, t3 + 64 + (i // 3) * 154, 352, 138, title, "database/schema.sql", columns, GREEN)
     return "".join(out) + "</svg>"
 
 

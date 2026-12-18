@@ -27,7 +27,7 @@ def database(monkeypatch):
     monkeypatch.setattr(auth, "HASH_ROUNDS", 4)
     auth._failures.clear()
     with data.get_connection() as connection:
-        connection.execute("DROP TABLE IF EXISTS status_history, complaints, users")
+        connection.execute("DROP TABLE IF EXISTS notifications, user_profiles, contact_messages, status_history, complaints, users")
         connection.execute(SCHEMA)
 
 

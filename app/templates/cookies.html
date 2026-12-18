@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Cookies{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3">Cookies</h1>
+  <div class="card3d">
+    <p>Civora keeps cookies to a minimum. It does not use advertising, tracking or analytics cookies, and it does not share anything with other companies.</p>
+    <h2 class="h5">What is stored in your browser</h2>
+    <div class="table-responsive"><table class="table align-middle">
+      <thead><tr><th>Name</th><th>Purpose</th><th>Lasts</th></tr></thead>
+      <tbody>
+        <tr><td><code>session</code> (cookie)</td><td>Keeps you signed in and protects forms against forged requests. It is signed, marked HttpOnly and sent only over HTTPS.</td><td>Up to 8 hours, or until you log out</td></tr>
+        <tr><td><code>civora-theme</code> (browser storage)</td><td>Remembers whether you chose the light or dark theme. It never leaves your device.</td><td>Until you clear your browser data</td></tr>
+      </tbody>
+    </table></div>
+    <p>Both items are needed for the site to work as you expect, so Civora does not ask for consent before using them.</p>
+    <h2 class="h5">How to remove them</h2>
+    <p>Log out to end the session cookie straight away. You can also delete site data for this address in your browser settings. If you do, you will need to log in again and choose your theme again.</p>
+    <p class="mb-0">Questions about this page? Use the <a href="{{ url_for('main.contact') }}">contact page</a>.</p>
+  </div>
+</div></div>
+{% endblock %}

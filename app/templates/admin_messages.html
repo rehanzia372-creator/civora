@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h1 class="h3">Messages from users</h1>
+<form method="get" class="card3d row g-2 mx-0 mb-4">
+  <div class="col-sm-6 col-md-3"><label class="form-label" for="status">Show</label>
+    <select class="form-select" id="status" name="status">
+      <option value="">All</option>
+      {% for o in ('Open', 'Closed') %}<option {{ 'selected' if selected == o }}>{{ o }}</option>{% endfor %}
+    </select></div>
+  <div class="col-12 d-flex gap-2 mt-3">
+    <button class="btn btn-brand">Filter</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('main.admin_messages') }}">Reset</a>
+  </div>
+</form>
+<p class="text-muted-2">{{ messages|length }} message(s)</p>
+{% for m in messages %}
+  <div class="card3d mb-3">
+    <p class="mb-2"><strong>MSG-{{ '%05d'|format(m.message_id) }}</strong> &middot; {{ m.topic }} &middot;
+      <span class="badge-s s-{{ 'pending' if m.status == 'Open' else 'resolved' }}">{{ m.status }}</span></p>
+    <p class="mb-2">{{ m.message }}</p>
+    <p class="text-muted-2 small mb-2">{{ m.name }} &middot; <a href="mailto:{{ m.email }}">{{ m.email }}</a> &middot; {{ m.created_at|when }}{% if m.user_id %} &middot; signed-in user{% endif %}</p>
+    <form method="post" action="{{ url_for('main.change_message_status', message_id=m.message_id) }}">
+      {{ csrf() }}
+      <input type="hidden" name="view" value="{{ selected }}">
+      <input type="hidden" name="status" value="{{ 'Closed' if m.status == 'Open' else 'Open' }}">
+      <button class="btn btn-sm btn-outline-secondary">{{ 'Mark as closed' if m.status == 'Open' else 'Reopen' }}</button>
+    </form>
+  </div>
+{% else %}
+  <div class="card3d text-center text-muted-2">No messages yet.</div>
+{% endfor %}
+{% endblock %}

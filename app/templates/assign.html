@@ -5,7 +5,7 @@
 <div class="row justify-content-center"><div class="col-lg-6">
   <h1 class="h3">Prioritise and assign {{ complaint.complaint_id|ref }}</h1>
   <div class="card3d">
-    <p>{{ badge('s', complaint.status) }} {{ complaint.category }}, {{ complaint.location }}</p>
+    <p>{{ badge('s', complaint.status) }} {{ complaint.category_label }}, {{ complaint.location }}</p>
     {% if complaint.status == 'Resolved' %}
       <p class="mb-0">This complaint is resolved and can no longer be changed.</p>
     {% else %}

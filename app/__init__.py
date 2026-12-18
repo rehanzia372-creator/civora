@@ -7,7 +7,7 @@ from datetime import timedelta
 
 from flask import Flask, abort, render_template, request, session
 
-from app import auth, data
+from app import auth, data, notices
 from app.routes import bp
 
 # Some Windows computers report .css and .js as plain text. Because Civora also
@@ -58,6 +58,18 @@ def create_app(config=None):
 
     app.register_blueprint(bp)
 
+    if production and not app.config.get("TESTING"):
+        try:
+            data.ensure_schema()
+        except data.DatabaseError:
+            pass  # pages then report the database as unavailable until it is reachable
+
+    @app.before_request
+    def allow_profile_photo():
+        """The profile form may carry a photo, so it gets a larger limit than other forms."""
+        if request.path == "/profile" and request.method == "POST":
+            request.max_content_length = 400 * 1024
+
     @app.before_request
     def protect_forms():
         """Reject any POST request without the matching CSRF token."""
@@ -79,7 +91,16 @@ def create_app(config=None):
 
     # A global (not a context processor) so that imported macros can use it too.
     app.add_template_global(csrf_token)
-    app.context_processor(lambda: {"current_user": auth.current_user()})
+    def page_context():
+        """Give every page the signed-in user and their unread notification count."""
+        user = auth.current_user()
+        try:
+            unread = notices.unread_count(user) if user else 0
+        except data.DatabaseError:
+            unread = 0
+        return {"current_user": user, "unread_count": unread}
+
+    app.context_processor(page_context)
     app.add_template_filter(lambda number: f"CIV-{number:06d}", "ref")
     app.add_template_filter(lambda moment: moment.strftime("%d %b %Y, %H:%M UTC"), "when")
 

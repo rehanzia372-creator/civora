@@ -4,16 +4,17 @@ from app.errors import NotAllowed, NotFound, RuleError
 from app.validation import CATEGORIES, PRIORITIES, STATUSES, validate_complaint
 
 
-def create_complaint(user, category, location, description):
+def create_complaint(user, category, location, description, other_detail=""):
     """Validate and store a new complaint for a student; return its number."""
     if user["role"] != "student":
         raise NotAllowed()
-    errors = validate_complaint(category, location, description)
+    errors = validate_complaint(category, location, description, other_detail)
     if errors:
         raise RuleError(*errors)
     return data.insert_complaint(
         user["user_id"], category, location.replace("\x00", "").strip(),
         description.replace("\x00", "").replace("\r\n", "\n").strip(),
+        other_detail.replace("\x00", "").strip() if category == "Other" else None,
     )
 
 

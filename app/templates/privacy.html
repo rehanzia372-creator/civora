@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Privacy{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3">Privacy</h1>
+  <div class="card3d">
+    <p class="text-muted-2">This page describes what this coursework system stores. It is a plain summary, not legal advice.</p>
+    <h2 class="h5">What Civora stores</h2>
+    <p>Your name, email address and a scrambled (hashed) version of your password. Your complaints, with their category, location, description, priority, status and history. Any message you send through the contact page, with the name and email you typed. If you fill in your profile, the details you choose to add, such as your degree, programme, semester, student number, phone number and photo, and the notifications about your complaints.</p>
+    <h2 class="h5">Who can see it</h2>
+    <p>Students see only their own complaints. Technicians see only the jobs assigned to them. Facilities administrators see all complaints and all contact messages. Your profile and photo can be seen only by you. Passwords are never readable by anyone, including administrators.</p>
+    <h2 class="h5">Where it is kept</h2>
+    <p>The data is held in a PostgreSQL database on Supabase in Ireland, and the website runs on Render in Germany. Civora does not sell your data or pass it to advertisers.</p>
+    <h2 class="h5">Your choices</h2>
+    <p class="mb-0">Please do not put sensitive personal details in a complaint or message. To ask about your data, use the <a href="{{ url_for('main.contact') }}">contact page</a>.</p>
+  </div>
+</div></div>
+{% endblock %}

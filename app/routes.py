@@ -2,9 +2,10 @@
 
 This module never talks to the database directly.
 """
-from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
+from flask import (Blueprint, Response, abort, flash, jsonify, redirect, render_template, request,
+                   session, url_for)
 
-from app import auth, complaints, dashboard as reports, validation, workflow
+from app import auth, complaints, dashboard as reports, notices, profile, support, validation, workflow
 from app.errors import NotAllowed, NotFound, RuleError
 
 bp = Blueprint("main", __name__)
@@ -108,7 +109,7 @@ def submit_complaint():
         try:
             number = complaints.create_complaint(
                 auth.current_user(), form.get("category", ""), form.get("location", ""),
-                form.get("description", ""))
+                form.get("description", ""), form.get("other_detail", ""))
         except RuleError as error:
             flash_all(error)
             status = 400
@@ -207,3 +208,114 @@ def dashboard():
     """UC6: counts of complaints by status and priority."""
     return render_template("dashboard.html", status_counts=reports.get_status_counts(),
                            priority_counts=reports.get_priority_counts())
+
+
+@bp.get("/cookies")
+def cookies():
+    """Explain which cookies and browser storage Civora uses."""
+    return render_template("cookies.html")
+
+
+@bp.get("/terms")
+def terms():
+    """Show the terms and conditions of use."""
+    return render_template("terms.html")
+
+
+@bp.get("/privacy")
+def privacy():
+    """Explain what data Civora stores and who can see it."""
+    return render_template("privacy.html")
+
+
+@bp.route("/contact", methods=["GET", "POST"])
+def contact():
+    """Let anyone send a message to the facilities administrators."""
+    user = auth.current_user()
+    status = 200
+    if request.method == "POST":
+        form = request.form
+        try:
+            support.send_message(user, form.get("name", ""), form.get("email", ""),
+                                 form.get("topic", ""), form.get("message", ""))
+        except RuleError as error:
+            flash_all(error)
+            status = 400
+        else:
+            flash("Thank you. Your message was sent to the administrators.", "success")
+            return redirect(url_for("main.contact"))
+    form = request.form
+    if request.method == "GET" and request.args.get("complaint", "").isdigit():
+        form = {"topic": "A complaint I submitted",
+                "message": f"About complaint CIV-" + f"{int(request.args['complaint']):06d}: "}
+    return render_template("contact.html", topics=support.topics(), form=form,
+                           user=user), status
+
+
+@bp.get("/admin/messages")
+@auth.require_role("admin")
+def admin_messages():
+    """List the messages sent through the contact page."""
+    selected = request.args.get("status", "")
+    status, results = 200, []
+    try:
+        results = support.list_messages(auth.current_user(), selected)
+    except RuleError as error:
+        flash_all(error)
+        status = 400
+    return render_template("admin_messages.html", messages=results, selected=selected), status
+
+
+@bp.post("/admin/messages/<int:message_id>/status")
+@auth.require_role("admin")
+def change_message_status(message_id):
+    """Mark one message Open or Closed."""
+    try:
+        support.set_status(auth.current_user(), message_id, request.form.get("status", ""))
+    except RuleError as error:
+        flash_all(error)
+    else:
+        flash("Message updated.", "success")
+    return redirect(url_for("main.admin_messages", status=request.form.get("view", "")))
+
+
+@bp.route("/profile", methods=["GET", "POST"])
+@auth.require_role("student", "admin", "technician")
+def my_profile():
+    """Show and edit the signed-in user's profile, photo and completion score."""
+    user, status = auth.current_user(), 200
+    if request.method == "POST":
+        upload = request.files.get("photo")
+        try:
+            profile.update_profile(user, request.form, upload.read() if upload and upload.filename else None)
+        except RuleError as error:
+            flash_all(error)
+            status = 400
+        else:
+            flash("Profile saved.", "success")
+            return redirect(url_for("main.my_profile"))
+    return render_template("profile.html", profile=profile.get_profile(auth.current_user()),
+                           degrees=profile.degrees(), form=request.form, user=auth.current_user()), status
+
+
+@bp.get("/profile/photo")
+@auth.require_role("student", "admin", "technician")
+def profile_photo():
+    """Send the signed-in user's own photo."""
+    stored = profile.get_photo(auth.current_user())
+    if stored is None:
+        abort(404)
+    content, kind = stored
+    return Response(content, mimetype=f"image/{kind}")
+
+
+@bp.route("/notifications", methods=["GET", "POST"])
+@auth.require_role("student", "admin", "technician")
+def my_notifications():
+    """List notifications; opening the list or pressing the button marks them read."""
+    user = auth.current_user()
+    items = notices.list_for(user)
+    if request.method == "POST":
+        notices.mark_all_read(user)
+        return redirect(url_for("main.my_notifications"))
+    return render_template("notifications.html", items=items)

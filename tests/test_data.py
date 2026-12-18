@@ -15,7 +15,8 @@ def test_tc_db01_schema_can_run_twice_and_enables_rls():
     with data.get_connection() as connection:
         connection.execute(SCHEMA)
     rows = run("SELECT relname FROM pg_class WHERE relrowsecurity ORDER BY relname")
-    assert [r["relname"] for r in rows] == ["complaints", "status_history", "users"]
+    assert [r["relname"] for r in rows] == ["complaints", "contact_messages", "notifications", "status_history",
+                                           "user_profiles", "users"]
 
 
 @pytest.mark.parametrize("sql", [

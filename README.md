@@ -4,7 +4,7 @@ University facilities and complaint management system.
 Coursework for M35376 Software Engineering Theory and Practice, University of Portsmouth.
 Author: Muhammad Rehan (UP2601150).
 
-- Live website: [INSERT LIVE WEBSITE LINK HERE]
+- Live website: https://civora-c14u.onrender.com
 - Documentation: [INSERT READ THE DOCS LINK HERE]
 - Demo video: [INSERT DEMO VIDEO LINK HERE]
 
@@ -40,8 +40,8 @@ Taken from a local run with made-up data.
 
 | Role | Can do |
 |---|---|
-| Student | Register, log in, report a problem, follow its status and comments |
-| Facilities administrator | Search and filter, set priority, assign a technician, view the dashboard |
+| Student | Register, log in, report a problem (including an Other category with its own text), follow its status and comments, get notifications, keep a profile with a photo and a completion score |
+| Facilities administrator | Search and filter, set priority, assign a technician, view the dashboard, read messages sent through the contact page |
 | Maintenance technician | See assigned jobs and move them to In Progress and Resolved |
 
 ## Architecture
