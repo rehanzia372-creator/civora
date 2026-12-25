@@ -181,17 +181,117 @@ def draw():
     return "".join(out) + "</svg>"
 
 
-def main():
-    """Write docs/images/architecture-v2.png."""
-    check_code()
-    target = ROOT / "docs" / "images" / "architecture-v2.png"
+MONO = "DejaVu Sans Mono, Consolas, monospace"
+SHOWN = {  # the functions printed in the short diagram; each one must exist in the code
+    "routes": ["index", "register", "login", "logout", "submit_complaint", "my_complaints",
+               "admin_complaints", "assign_complaint", "change_status", "dashboard", "my_profile", "contact"],
+    "auth": ["register_user", "authenticate_user", "require_role", "delete_account"],
+    "complaints": ["create_complaint", "list_student_complaints", "search_complaints"],
+    "workflow": ["set_priority", "assign_technician", "update_status"],
+    "dashboard": ["get_status_counts", "get_priority_counts"],
+    "support": ["send_message", "list_messages", "set_status"],
+    "profile": ["get_profile", "update_profile", "get_photo"],
+    "notices": ["list_for", "unread_count", "mark_all_read"],
+    "validation": ["validate_complaint", "validate_status", "validate_priority"],
+    "data": ["get_connection", "insert_complaint", "fetch_complaints", "save_status_change"],
+}
+
+
+def plain_box(x, y, w, h, title, module=None, per_line=1, size=15, shown=None):
+    """A black-and-white box: bold title and function names in monospace."""
+    out = [rect(x, y, w, h, "#ffffff", "#000000", 2, 2), text(x + w / 2, y + 30, title, 20, True, "#000000")]
+    names = shown if shown is not None else SHOWN.get(module, [])
+    calls = [f"{n}()" for n in names]
+    lines = [" ".join(calls[k:k + per_line]) for k in range(0, len(calls), per_line)]
+    for n, line in enumerate(lines):
+        out.append(f'<text x="{x + w / 2}" y="{y + 62 + n * 24}" font-size="{size}" fill="#000000" '
+                   f'text-anchor="middle" font-family="{MONO}">{escape(line)}</text>')
+    return out
+
+
+def plain_frame(y, h, label):
+    """The outline of one tier, with its heading."""
+    return [rect(10, y, 1180, h, "#ffffff", "#000000", 2.5, 2), text(30, y + 34, label, 22, True, "#000000", "start")]
+
+
+def draw_simple():
+    """Return a black-and-white diagram with the components and a few functions each."""
+    for module, names in SHOWN.items():
+        missing = set(names) - set(read(module)[0])
+        if missing:
+            raise SystemExit(f"{module}.py has no {sorted(missing)}; update SHOWN in the diagram script.")
+    width, height = 1200, 1255
+    late = []
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+           f'font-family="Arial, Helvetica, sans-serif">',
+           '<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" '
+           'markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000000"/>'
+           '</marker></defs>', rect(0, 0, width, height, "#ffffff", "#ffffff", 0, 0)]
+
+    def line(points, both=False):
+        path = " ".join(f"{a},{b}" for a, b in points)
+        start = ' marker-start="url(#head)"' if both else ""
+        late.append(f'<polyline points="{path}" fill="none" stroke="#000000" stroke-width="2.5" '
+                    f'marker-end="url(#head)"{start}/>')
+
+    out += plain_frame(10, 160, "Tier 1: Presentation  |  web browser (HTML, CSS, JavaScript, Bootstrap)")
+    pages = [("C1 Student pages", ["register.html, submit.html", "my_complaints.html"]),
+             ("C2 Administrator pages", ["admin_list.html, assign.html", "dashboard.html"]),
+             ("C3 Technician pages", ["assigned.html", "update_status.html"])]
+    for k, (title, files) in enumerate(pages):
+        x = 30 + k * 385
+        out += plain_box(x, 62, 365, 100, title, shown=[])
+        for n, f in enumerate(files):
+            out.append(f'<text x="{x + 182}" y="{122 + n * 26}" font-size="15" text-anchor="middle" '
+                       f'font-family="{MONO}">{escape(f)}</text>')
+    line([(600, 170), (600, 240)], both=True)
+    late.append(text(630, 212, "HTTPS request / response", 18, anchor="start", colour="#000000"))
+
+    out += plain_frame(240, 730, "Tier 2: Application  |  Python Flask on Render")
+    out += plain_box(30, 290, 1140, 116, "C4 Routes (controllers)", "routes", per_line=6)
+    line([(600, 406), (600, 446)])
+    out += [rect(30, 446, 1140, 340, "#ffffff", "#000000", 1.5, 2, "8 6"),
+            text(46, 470, "Services", 17, True, "#000000", "start")]
+    row1 = [("C5 Authentication", "auth"), ("C6 Complaint service", "complaints"),
+            ("C7 Assignment, status", "workflow"), ("C8 Dashboard", "dashboard")]
+    row2 = [("C14 Support", "support"), ("C15 Profile", "profile"), ("C16 Notifications", "notices")]
+    for k, (title, module) in enumerate(row1):
+        out += plain_box(46 + k * 278, 484, 262, 150, title, module, size=14)
+    for k, (title, module) in enumerate(row2):
+        out += plain_box(46 + k * 278, 648, 262, 126, title, module, size=14)
+    line([(300, 786), (300, 830)])
+    line([(900, 786), (900, 830)])
+    out += plain_box(30, 830, 540, 110, "C9 Validation", "validation", per_line=2)
+    out += plain_box(590, 830, 580, 110, "C10 Data access", "data", per_line=2)
+    line([(880, 940), (880, 1040)], both=True)
+    late.append(text(910, 1010, "Parameterised SQL (SSL)", 18, anchor="start", colour="#000000"))
+
+    out += plain_frame(970, 270, "Tier 3: Data  |  PostgreSQL on Supabase")
+    tables = ["C11 users", "C12 complaints", "C13 status_history",
+              "C17 contact_messages", "C18 user_profiles", "C19 notifications"]
+    for k, title in enumerate(tables):
+        x, y = 30 + (k % 3) * 385, 1040 + (k // 3) * 96
+        out += [rect(x, y, 365, 70, "#ffffff", "#000000", 2, 2), text(x + 182, y + 42, title, 20, colour="#000000")]
+    return "".join(out + late) + "</svg>"
+
+
+def render(svg, name, width, height):
+    """Save one SVG drawing as a PNG in docs/images."""
+    target = ROOT / "docs" / "images" / name
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=2)
-        page.set_content(f'<body style="margin:0">{draw()}</body>')
+        page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2)
+        page.set_content(f'<body style="margin:0">{svg}</body>')
         page.screenshot(path=str(target))
         browser.close()
     print(target)
+
+
+def main():
+    """Write docs/images/architecture-v2.png and the shorter architecture-simple.png."""
+    check_code()
+    render(draw(), "architecture-v2.png", WIDTH, HEIGHT)
+    render(draw_simple(), "architecture-simple.png", 1200, 1255)
 
 
 if __name__ == "__main__":
