@@ -5,8 +5,6 @@ Coursework for M35376 Software Engineering Theory and Practice, University of Po
 Author: Muhammad Rehan (UP2601150).
 
 - Live website: https://civora-c14u.onrender.com
-- Documentation: [INSERT READ THE DOCS LINK HERE]
-- Demo video: [INSERT DEMO VIDEO LINK HERE]
 
 ## What it does
 
